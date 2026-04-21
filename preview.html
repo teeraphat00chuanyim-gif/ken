@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Workout Tracker</title>
+<style>
+body {
+  font-family: Arial;
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 20px;
+}
+h1 { text-align:center; color:#38bdf8; }
+.day {
+  background:#1e293b;
+  padding:15px;
+  margin:15px 0;
+  border-radius:10px;
+}
+h2 { color:#facc15; }
+.exercise {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:8px 0;
+}
+button {
+  margin-left:5px;
+  border:none;
+  padding:5px 10px;
+  border-radius:6px;
+  cursor:pointer;
+}
+.done { background:#22c55e; }
+.rest { background:#38bdf8; }
+.timer { margin-left:10px; color:#f87171; }
+</style>
+</head>
+<body>
+
+<h1>🏋️ Workout 4 วัน</h1>
+
+<div id="app"></div>
+
+<script>
+const data = [
+{
+  day:"🔴 Push",
+  exercises:[
+    "DB Bench Press 3x8-12",
+    "Incline DB Press 3x8-12",
+    "DB Shoulder Press 3x8-12",
+    "Push-up",
+    "Lateral Raise 3x12-15",
+    "Cable Triceps Pushdown"
+  ]
+},
+{
+  day:"🔵 Pull",
+  exercises:[
+    "DB Row",
+    "Cable Lat Pulldown",
+    "Incline DB Row",
+    "Rear Delt Fly",
+    "Bicep Curl",
+    "Face Pull"
+  ]
+},
+{
+  day:"🟢 Lower",
+  exercises:[
+    "Goblet Squat",
+    "DB RDL",
+    "Walking Lunge",
+    "Glute Bridge",
+    "Calf Raise"
+  ]
+},
+{
+  day:"🟡 Upper",
+  exercises:[
+    "Incline DB Press",
+    "DB Row",
+    "Shoulder Press",
+    "Lat Pulldown",
+    "Lateral Raise",
+    "Cable Curl",
+    "Triceps Pushdown"
+  ]
+}
+];
+
+const app = document.getElementById("app");
+
+// โหลดสถานะ
+let progress = JSON.parse(localStorage.getItem("progress")) || {};
+
+function save() {
+  localStorage.setItem("progress", JSON.stringify(progress));
+}
+
+data.forEach((d, i) => {
+  const dayDiv = document.createElement("div");
+  dayDiv.className = "day";
+  dayDiv.innerHTML = `<h2>${d.day}</h2>`;
+
+  d.exercises.forEach((ex, j) => {
+    const key = `${i}-${j}`;
+    const exDiv = document.createElement("div");
+    exDiv.className = "exercise";
+
+    const label = document.createElement("span");
+    label.textContent = ex;
+
+    const doneBtn = document.createElement("button");
+    doneBtn.textContent = progress[key] ? "✔" : "○";
+    doneBtn.className = "done";
+
+    doneBtn.onclick = () => {
+      progress[key] = !progress[key];
+      doneBtn.textContent = progress[key] ? "✔" : "○";
+      save();
+    };
+
+    // timer
+    const restBtn = document.createElement("button");
+    restBtn.textContent = "Rest";
+    restBtn.className = "rest";
+
+    const timer = document.createElement("span");
+    timer.className = "timer";
+
+    restBtn.onclick = () => {
+      let time = 120; // default 2 นาที
+      timer.textContent = time + "s";
+
+      const interval = setInterval(() => {
+        time--;
+        timer.textContent = time + "s";
+
+        if (time <= 0) {
+          clearInterval(interval);
+          timer.textContent = "GO!";
+        }
+      }, 1000);
+    };
+
+    exDiv.appendChild(label);
+    exDiv.appendChild(doneBtn);
+    exDiv.appendChild(restBtn);
+    exDiv.appendChild(timer);
+
+    dayDiv.appendChild(exDiv);
+  });
+
+  app.appendChild(dayDiv);
+});
+</script>
+
+</body>
+</html>
